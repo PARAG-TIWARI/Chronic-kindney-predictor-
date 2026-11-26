@@ -1,6 +1,6 @@
 # Chronic Kidney Disease Prediction
 
-A machine-learning demonstration that explores tabular clinical data to classify records as **CKD** or **not CKD**. The repository includes a Streamlit interface, a scikit-learn training/evaluation notebook, a sample dataset, and serialized model artifacts.
+A machine-learning demonstration that explores tabular clinical data to classify records as **CKD** or **not CKD**. The repository includes a Streamlit interface, a scikit-learn training/evaluation notebook, a sample dataset, and serialized model artifacts.\n\n**Live demo:** [chronic-kindney-predictor.vercel.app](https://chronic-kindney-predictor.vercel.app)  \n**Source code:** [GitHub repository](https://github.com/PARAG-TIWARI/Chronic-kindney-predictor-)
 
 > **Important medical disclaimer**
 >
@@ -28,7 +28,7 @@ The Streamlit app collects 11 fields corresponding to selected variables in the 
 
 When the user selects **Predict**, the app constructs a one-row Pandas DataFrame, maps the categorical values to numeric representations, scales the six numeric columns using the saved scaler, and passes the resulting feature row to the saved Gradient Boosting model. The interface displays one of two class labels: CKD or not CKD.
 
-The repository also includes a notebook that explores data cleaning, missing-value imputation, categorical encoding, feature scaling, resampling, training multiple classifiers, evaluation, and model serialization.
+The repository also includes a notebook that explores data cleaning, missing-value imputation, categorical encoding, feature scaling, resampling, training multiple classifiers, evaluation, and model serialization. The application loads the saved artifacts from the tracked `model/` directory.
 
 ## Architecture
 
@@ -155,7 +155,7 @@ Streamlit will print a local URL, normally:
 http://localhost:8501
 ```
 
-## Model inputs
+## Additional documentation\n\n- [Architecture notes](docs/architecture.md) — component responsibilities and end-to-end data flow.\n- [Model card](docs/model-card.md) — intended use, data notes, evaluation caveats, and limitations.\n\n## Model inputs
 
 | Feature | Meaning in the project | Input type |
 | --- | --- | --- |
