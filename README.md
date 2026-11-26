@@ -1,6 +1,9 @@
 # Chronic Kidney Disease Prediction
 
-A machine-learning demonstration that explores tabular clinical data to classify records as **CKD** or **not CKD**. The repository includes a Streamlit interface, a scikit-learn training/evaluation notebook, a sample dataset, and serialized model artifacts.\n\n**Live demo:** [chronic-kindney-predictor.vercel.app](https://chronic-kindney-predictor.vercel.app)  \n**Source code:** [GitHub repository](https://github.com/PARAG-TIWARI/Chronic-kindney-predictor-)
+A machine-learning demonstration that explores tabular clinical data to classify records as **CKD** or **not CKD**. The repository includes a Streamlit interface, a scikit-learn training/evaluation notebook, a sample dataset, and serialized model artifacts.
+
+**Live demo:** [chronic-kindney-predictor.vercel.app](https://chronic-kindney-predictor.vercel.app)  
+**Source code:** [GitHub repository](https://github.com/PARAG-TIWARI/Chronic-kindney-predictor-)
 
 > **Important medical disclaimer**
 >
@@ -26,7 +29,7 @@ The Streamlit app collects 11 fields corresponding to selected variables in the 
 - **Numeric:** age, blood pressure, urine specific gravity, albumin, hemoglobin, and serum creatinine.
 - **Categorical:** hypertension, diabetes, coronary artery disease, appetite, and pus-cell status.
 
-When the user selects **Predict**, the app constructs a one-row Pandas DataFrame, maps the categorical values to numeric representations, scales the six numeric columns using the saved scaler, and passes the resulting feature row to the saved Gradient Boosting model. The interface displays one of two class labels: CKD or not CKD.
+When the user selects **Run prediction**, the app constructs a one-row Pandas DataFrame, maps categorical values to numeric representations, scales the six numeric columns using the saved scaler, and passes the resulting feature row to the saved Gradient Boosting model. The interface displays one of two model class labels: CKD or not CKD.
 
 The repository also includes a notebook that explores data cleaning, missing-value imputation, categorical encoding, feature scaling, resampling, training multiple classifiers, evaluation, and model serialization. The application loads the saved artifacts from the tracked `model/` directory.
 
@@ -65,13 +68,13 @@ flowchart TD
 3. Categorical fields are mapped to numeric values using the mappings in `app.py`.
 4. The saved scaler transforms the numeric fields.
 5. The saved Gradient Boosting model predicts a class.
-6. Streamlit displays the predicted class label.
+6. Streamlit displays the predicted class label with a non-diagnostic caution.
 
 ### Model-development flow
 
 The notebook reads `kidney_disease.csv`, selects 11 input features plus the classification target, cleans whitespace, fills missing values, maps categorical values, scales numerical columns, applies SMOTE, splits the resulting data, and evaluates several scikit-learn classifiers. It then fits a Gradient Boosting Classifier and serializes the classifier and scaler.
 
-**Evaluation caution:** the notebook applies SMOTE before the train/test split. This can allow information from synthetic resampled observations to influence both partitions and produce optimistic metrics. The notebook's recorded score should therefore be treated as an experimental result, not an unbiased estimate of generalization. A stronger evaluation would split the original data first and put imputation, encoding, scaling, and resampling inside a training-only imbalanced-learn pipeline, with stratified cross-validation and a final untouched test set.
+**Evaluation caution:** the notebook applies scaling and SMOTE before the train/test split. This can allow information from the full dataset to influence both partitions and produce optimistic metrics. The notebook's recorded score should therefore be treated as an experimental result, not an unbiased estimate of generalization. A stronger evaluation would split the original data first and put imputation, encoding, scaling, and resampling inside a training-only imbalanced-learn pipeline, with stratified cross-validation and a final untouched test set.
 
 ## Repository structure
 
@@ -84,6 +87,11 @@ Chronic-kindney-predictor-/
 ├── model/
 │   ├── model_gbc.pkl
 │   └── scaler.pkl
+├── docs/
+│   ├── architecture.md
+│   └── model-card.md
+├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
@@ -121,29 +129,16 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Check the model-artifact path before launching
+### 4. Verify model artifacts
 
-The committed artifacts are in `model/`, but the current `app.py` source opens files from `models/`. To run the repository without changing the code, create a copy of the committed artifacts in the expected folder.
+The application expects these files to be present:
 
-**Windows PowerShell**
+- `model/scaler.pkl`
+- `model/model_gbc.pkl`
 
-```powershell
-New-Item -ItemType Directory -Force models
-Copy-Item model\scaler.pkl models\scaler.pkl
-Copy-Item model\model_gbc.pkl models\model_gbc.pkl
-```
+Both artifacts are included in the repository. The application resolves their paths relative to `app.py`, so it does not require a manually created `models/` directory.
 
-**macOS / Linux**
-
-```bash
-mkdir -p models
-cp model/scaler.pkl models/scaler.pkl
-cp model/model_gbc.pkl models/model_gbc.pkl
-```
-
-Alternatively, update the two artifact paths in `app.py` from `models/...` to `model/...`.
-
-### 5. Launch Streamlit
+### 5. Launch the application
 
 ```bash
 streamlit run app.py
@@ -155,7 +150,9 @@ Streamlit will print a local URL, normally:
 http://localhost:8501
 ```
 
-## Additional documentation\n\n- [Architecture notes](docs/architecture.md) — component responsibilities and end-to-end data flow.\n- [Model card](docs/model-card.md) — intended use, data notes, evaluation caveats, and limitations.\n\n## Model inputs
+To explore the training notebook, open it with Jupyter Notebook or JupyterLab. The `imbalanced-learn` dependency used for SMOTE is included in `requirements.txt`.
+
+## Model inputs
 
 | Feature | Meaning in the project | Input type |
 | --- | --- | --- |
@@ -171,13 +168,13 @@ http://localhost:8501
 | `appet` | Appetite status | Good / poor |
 | `pc` | Pus-cell status | Normal / abnormal |
 
-The app's expected categorical mappings are defined directly in `app.py`. Numeric input ranges and units should be checked against the source dataset and original data dictionary before interpreting any result.
+The app's categorical mappings are defined directly in `app.py`. Numeric input ranges and units should be checked against the source dataset and its original data dictionary before interpreting any result.
 
 ## Experiments and reported results
 
 The notebook compares Logistic Regression, Support Vector Classifier, Random Forest, K-Nearest Neighbors, Decision Tree, Gaussian Naive Bayes, AdaBoost, and Gradient Boosting.
 
-A stored notebook output records **0.99 accuracy** for one Gradient Boosting evaluation run. This is a historical experiment from the notebook, not a reproducible performance guarantee. In particular, SMOTE is applied before the train/test split in the current notebook, so this result may be optimistic. Do not present it as clinical accuracy or evidence of diagnostic reliability.
+A stored notebook output records **0.99 accuracy** for one Gradient Boosting evaluation run. This is a historical experiment from the notebook, not a reproducible performance guarantee. Because scaling and SMOTE are applied before the train/test split in the current notebook, this result may be optimistic. Do not present it as clinical accuracy or evidence of diagnostic reliability.
 
 For credible model evaluation, a future iteration should:
 
@@ -187,13 +184,17 @@ For credible model evaluation, a future iteration should:
 - Report sensitivity/recall, specificity, precision, F1, ROC-AUC, PR-AUC, and a confusion matrix with confidence intervals where appropriate.
 - Assess calibration, subgroup performance, dataset provenance, and external validation.
 
+## Additional documentation
+
+- [Architecture notes](docs/architecture.md) — component responsibilities and end-to-end data flow.
+- [Model card](docs/model-card.md) — intended use, data notes, evaluation caveats, and limitations.
+
 ## Known implementation notes
 
-- The application currently loads artifacts from `models/`, while the repository stores them in `model/`. Follow the path correction instructions above.
-- The notebook uses SMOTE before splitting into train and test sets; this should be revised before making performance claims.
 - The saved artifacts are Python pickle files. Only load trusted pickle files; unpickling untrusted files can execute arbitrary code.
 - The feature order and categorical mappings in the app must remain consistent with the training notebook. Changing preprocessing requires retraining and exporting compatible artifacts.
 - The current app returns a binary class label only; it does not provide a calibrated risk score, explanation, uncertainty estimate, or clinical recommendation.
+- The dataset's provenance and redistribution terms should be verified independently; see the licensing note below.
 
 ## Responsible use
 
@@ -201,7 +202,6 @@ This repository is intended for learning and portfolio demonstration. It is not 
 
 ## Future improvements
 
-- Make artifact paths configurable and fail gracefully if files are missing.
 - Bundle preprocessing and the estimator in a single scikit-learn / imbalanced-learn pipeline.
 - Prevent data leakage by moving resampling inside cross-validation.
 - Add automated tests for input validation, preprocessing parity, and prediction behavior.
@@ -214,6 +214,6 @@ This repository is intended for learning and portfolio demonstration. It is not 
 
 - GitHub: [PARAG-TIWARI](https://github.com/PARAG-TIWARI)
 
-## License
+## License and third-party data
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+The original project code and documentation are released under the MIT License; see [LICENSE](LICENSE). The dataset and any other third-party materials may have separate ownership and usage terms. Their provenance and redistribution permissions should be verified independently before reuse or redistribution. The MIT license does not grant rights to third-party materials.
