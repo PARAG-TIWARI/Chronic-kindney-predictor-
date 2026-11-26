@@ -5,6 +5,13 @@ import pandas as pd
 import streamlit as st
 
 
+st.set_page_config(
+    page_title="Chronic Kidney Disease Prediction",
+    page_icon="🩺",
+    layout="centered",
+)
+
+
 @st.cache_resource
 def load_artifacts():
     """Load the fitted scaler and classifier once per Streamlit process."""
@@ -21,7 +28,7 @@ def load_artifacts():
 
 try:
     scaler, model_gbc = load_artifacts()
-except FileNotFoundError as exc:
+except FileNotFoundError:
     st.error(
         "A required model artifact is missing. Ensure that "
         "`model/scaler.pkl` and `model/model_gbc.pkl` exist in the repository."
@@ -62,12 +69,6 @@ def predict_chronic_disease(age, bp, sg, al, hemo, sc, htn, dm, cad, appet, pc):
     prediction = model_gbc.predict(features)
     return prediction[0]
 
-
-st.set_page_config(
-    page_title="Chronic Kidney Disease Prediction",
-    page_icon="🩺",
-    layout="centered",
-)
 
 st.title("Chronic Kidney Disease Prediction")
 st.caption(
